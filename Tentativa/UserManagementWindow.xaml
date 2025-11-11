@@ -1,0 +1,146 @@
+﻿<Window x:Class="Tentativa.UserManagementWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Tentativa"
+        mc:Ignorable="d"
+        Title="Backroom - Gerenciar Usuários" 
+        Height="550" Width="450"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        Background="#1E1E1E">
+    <Grid Margin="20">
+
+        <TextBlock Text="Cadastrar Novo Usuário"
+                   FontSize="22"
+                   FontWeight="Bold"
+                   Foreground="#E0E0E0"
+                   HorizontalAlignment="Center"
+                   Margin="0,10,0,0"/>
+
+        <StackPanel VerticalAlignment="Center" Margin="20,40,20,20">
+            <!-- Nome Completo -->
+            <TextBlock Text="Nome Completo:"
+                       FontSize="14"
+                       Foreground="#AAAAAA"
+                       Margin="0,15,0,5"/>
+            <TextBox x:Name="txtFullName"
+                     Height="40"
+                     Padding="10,5"
+                     FontSize="14"
+                     BorderBrush="#616161"
+                     BorderThickness="1"
+                     Background="#3E3E3E"
+                     Foreground="White">
+                <TextBox.Resources>
+                    <Style TargetType="Border">
+                        <Setter Property="CornerRadius" Value="5"/>
+                    </Style>
+                </TextBox.Resources>
+            </TextBox>
+
+            <!-- Nome de Usuário (Login) -->
+            <TextBlock Text="Nome de Usuário (para login):"
+                       FontSize="14"
+                       Foreground="#AAAAAA"
+                       Margin="0,15,0,5"/>
+            <TextBox x:Name="txtUsername"
+                     Height="40"
+                     Padding="10,5"
+                     FontSize="14"
+                     BorderBrush="#616161"
+                     BorderThickness="1"
+                     Background="#3E3E3E"
+                     Foreground="White">
+                <TextBox.Resources>
+                    <Style TargetType="Border">
+                        <Setter Property="CornerRadius" Value="5"/>
+                    </Style>
+                </TextBox.Resources>
+            </TextBox>
+
+            <!-- Senha -->
+            <TextBlock Text="Senha:"
+                       FontSize="14"
+                       Foreground="#AAAAAA"
+                       Margin="0,15,0,5"/>
+            <TextBox x:Name="txtPassword"
+                     Height="40"
+                     Padding="10,5"
+                     FontSize="14"
+                     BorderBrush="#616161"
+                     BorderThickness="1"
+                     Background="#3E3E3E"
+                     Foreground="White">
+                <TextBox.Resources>
+                    <Style TargetType="Border">
+                        <Setter Property="CornerRadius" Value="5"/>
+                    </Style>
+                </TextBox.Resources>
+            </TextBox>
+
+            <!-- Papel (Role) -->
+            <TextBlock Text="Papel (Permissão):"
+                       FontSize="14"
+                       Foreground="#AAAAAA"
+                       Margin="0,15,0,5"/>
+            <ComboBox x:Name="cmbRole"
+                      Height="40"
+                      Padding="10,5"
+                      FontSize="14"
+                      BorderBrush="#616161"
+                      BorderThickness="1"
+                      Background="#3E3E3E"
+                      Foreground="White">
+                <!-- Precisamos estilizar os itens também -->
+                <ComboBox.Resources>
+                    <Style TargetType="ComboBoxItem">
+                        <Setter Property="Background" Value="#3E3E3E"/>
+                        <Setter Property="Foreground" Value="White"/>
+                    </Style>
+                </ComboBox.Resources>
+                <ComboBoxItem Content="Usuario"/>
+                <ComboBoxItem Content="Tecnico"/>
+                <ComboBoxItem Content="Admin"/>
+            </ComboBox>
+
+            <!-- Botões -->
+            <Button x:Name="btnRegister"
+                    Content="Cadastrar Usuário"
+                    Height="45"
+                    FontSize="16"
+                    FontWeight="Bold"
+                    Foreground="White"
+                    Background="#007BFF"
+                    BorderThickness="0"
+                    Margin="0,30,0,0"
+                    Cursor="Hand"
+                    Click="BtnRegister_Click">
+                <Button.Resources>
+                    <Style TargetType="Border">
+                        <Setter Property="CornerRadius" Value="5"/>
+                    </Style>
+                </Button.Resources>
+            </Button>
+
+            <Button x:Name="btnClose"
+                    Content="Fechar"
+                    Height="45"
+                    FontSize="16"
+                    Foreground="#E0E0E0"
+                    Background="#4A4A4A"
+                    BorderThickness="0"
+                    Margin="0,10,0,0"
+                    Cursor="Hand"
+                    Click="BtnClose_Click">
+                <Button.Resources>
+                    <Style TargetType="Border">
+                        <Setter Property="CornerRadius" Value="5"/>
+                    </Style>
+                </Button.Resources>
+            </Button>
+        </StackPanel>
+
+    </Grid>
+</Window>

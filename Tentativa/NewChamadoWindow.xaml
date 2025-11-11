@@ -1,0 +1,107 @@
+﻿<Window x:Class="Tentativa.NewChamadoWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Tentativa"
+        mc:Ignorable="d"
+        Title="Backroom - Abrir Chamado" 
+        Height="480" Width="600"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="#1E1E1E">
+    <Grid Margin="20">
+
+        <TextBlock Text="Abrir Novo Chamado"
+                   FontSize="22"
+                   FontWeight="Bold"
+                   Foreground="#E0E0E0"
+                   HorizontalAlignment="Center"
+                   Margin="0,10,0,0"/>
+
+        <StackPanel VerticalAlignment="Center" Margin="20,40,20,20">
+            <!-- Título -->
+            <TextBlock Text="Título do Chamado:"
+                       FontSize="14"
+                       Foreground="#AAAAAA"
+                       Margin="0,15,0,5"/>
+            <TextBox x:Name="txtTitulo"
+                     Height="40"
+                     Padding="10,5"
+                     FontSize="14"
+                     BorderBrush="#616161"
+                     BorderThickness="1"
+                     Background="#3E3E3E"
+                     Foreground="White">
+                <TextBox.Resources>
+                    <Style TargetType="Border">
+                        <Setter Property="CornerRadius" Value="5"/>
+                    </Style>
+                </TextBox.Resources>
+            </TextBox>
+
+            <!-- Descrição -->
+            <TextBlock Text="Descrição do Problema:"
+                       FontSize="14"
+                       Foreground="#AAAAAA"
+                       Margin="0,15,0,5"/>
+            <TextBox x:Name="txtDescricao"
+                     Height="120"
+                     Padding="10,5"
+                     FontSize="14"
+                     BorderBrush="#616161"
+                     BorderThickness="1"
+                     Background="#3E3E3E"
+                     Foreground="White"
+                     TextWrapping="Wrap"
+                     AcceptsReturn="True"
+                     VerticalScrollBarVisibility="Auto">
+                <TextBox.Resources>
+                    <Style TargetType="Border">
+                        <Setter Property="CornerRadius" Value="5"/>
+                    </Style>
+                </TextBox.Resources>
+            </TextBox>
+
+            <!-- Botões -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,30,0,0">
+                <Button x:Name="btnCancel"
+                        Content="Cancelar"
+                        Height="45"
+                        Width="120"
+                        FontSize="16"
+                        Foreground="#E0E0E0"
+                        Background="#4A4A4A"
+                        BorderThickness="0"
+                        Margin="0,0,10,0"
+                        Cursor="Hand"
+                        Click="BtnCancel_Click">
+                    <Button.Resources>
+                        <Style TargetType="Border">
+                            <Setter Property="CornerRadius" Value="5"/>
+                        </Style>
+                    </Button.Resources>
+                </Button>
+
+                <Button x:Name="btnSave"
+                        Content="Salvar Chamado"
+                        Height="45"
+                        Width="160"
+                        FontSize="16"
+                        FontWeight="Bold"
+                        Foreground="White"
+                        Background="#28A745"
+                        BorderThickness="0"
+                        Cursor="Hand"
+                        Click="BtnSave_Click">
+                    <Button.Resources>
+                        <Style TargetType="Border">
+                            <Setter Property="CornerRadius" Value="5"/>
+                        </Style>
+                    </Button.Resources>
+                </Button>
+            </StackPanel>
+        </StackPanel>
+
+    </Grid>
+</Window>
