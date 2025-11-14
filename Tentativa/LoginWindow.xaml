@@ -8,121 +8,84 @@
         Title="Backroom - Login" 
         Height="550" Width="420"
         WindowStartupLocation="CenterScreen"
-        WindowStyle="SingleBorderWindow"
-        Background="#1E1E1E">
-    <Grid>
-        <!-- Card de Login -->
-        <Border Width="340"
-                Height="Auto"
-                Background="#2C2C2C"
-                CornerRadius="10"
-                Padding="25"
-                VerticalAlignment="Center"
-                HorizontalAlignment="Center">
+        WindowStyle="None" 
+        AllowsTransparency="True" 
+        ResizeMode="NoResize"
+        Background="Transparent">
 
-            <StackPanel VerticalAlignment="Center">
-                <!-- Título -->
-                <TextBlock Text="Bem-vindo!"
-                           FontSize="24"
-                           FontWeight="Bold"
-                           HorizontalAlignment="Center"
-                           Margin="0,0,0,5"
-                           Foreground="#E0E0E0"/>
+    <!-- ATUALIZAÇÃO: Adicionada BorderBrush para ficar 100% igual à MainWindow -->
+    <Border Background="#1E1E1E" CornerRadius="15" BorderBrush="#007BFF" BorderThickness="1">
+        <Grid>
+            <!-- Adicionado um "Clipping Border" para garantir que o conteúdo interno
+                 respeite as bordas arredondadas da janela principal -->
+            <Border CornerRadius="14" ClipToBounds="True">
+                <Grid>
+                    <!-- Card de Login -->
+                    <Border Width="340"
+                            Height="Auto"
+                            Background="#2C2C2C"
+                            CornerRadius="10"
+                            Padding="25"
+                            VerticalAlignment="Center"
+                            HorizontalAlignment="Center">
 
-                <TextBlock Text="Faça login para continuar"
-                           FontSize="14"
-                           HorizontalAlignment="Center"
-                           Margin="0,0,0,25"
-                           Foreground="#9E9E9E"/>
+                        <StackPanel VerticalAlignment="Center">
 
-                <!-- Formulário -->
-                <TextBlock Text="Usuário"
-                           FontSize="14"
-                           FontWeight="SemiBold"
-                           Foreground="#AAAAAA"
-                           Margin="0,0,0,5"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,5">
+                                <Image Source="Images/logo.png" Height="30" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <TextBlock Text="Backroom" FontSize="24" FontWeight="Bold" VerticalAlignment="Center" Foreground="#E0E0E0"/>
+                            </StackPanel>
 
-                <TextBox x:Name="txtUsername"
-                         Height="48"
-                         Padding="10,0"
-                         VerticalContentAlignment="Center"
-                         Margin="0,0,0,15"
-                         BorderBrush="#616161"
-                         BorderThickness="1"
-                         Background="#3E3E3E"
-                         Foreground="White">
-                    <TextBox.Resources>
-                        <Style TargetType="Border">
-                            <Setter Property="CornerRadius" Value="5"/>
-                        </Style>
-                    </TextBox.Resources>
-                </TextBox>
+                            <TextBlock Text="Faça login para continuar" FontSize="14" HorizontalAlignment="Center" Margin="0,0,0,25" Foreground="#9E9E9E"/>
 
-                <TextBlock Text="Senha"
-                           FontSize="14"
-                           FontWeight="SemiBold"
-                           Foreground="#AAAAAA"
-                           Margin="0,0,0,5"/>
+                            <TextBlock Text="Usuário" FontSize="14" FontWeight="SemiBold" Foreground="#AAAAAA" Margin="0,0,0,5"/>
+                            <TextBox x:Name="txtUsername" Height="48" Padding="10,0" VerticalContentAlignment="Center" Margin="0,0,0,15" BorderBrush="#616161" BorderThickness="1" Background="#3E3E3E" Foreground="White">
+                                <TextBox.Resources>
+                                    <Style TargetType="Border">
+                                        <Setter Property="CornerRadius" Value="8"/>
+                                    </Style>
+                                </TextBox.Resources>
+                            </TextBox>
 
-                <PasswordBox x:Name="txtPassword"
-                             Height="48"
-                             Padding="10,0"
-                             VerticalContentAlignment="Center"
-                             Margin="0,0,0,20"
-                             BorderBrush="#616161"
-                             BorderThickness="1"
-                             Background="#3E3E3E"
-                             Foreground="White">
-                    <PasswordBox.Resources>
-                        <Style TargetType="Border">
-                            <Setter Property="CornerRadius" Value="5"/>
-                        </Style>
-                    </PasswordBox.Resources>
-                </PasswordBox>
+                            <TextBlock Text="Senha" FontSize="14" FontWeight="SemiBold" Foreground="#AAAAAA" Margin="0,0,0,5"/>
+                            <PasswordBox x:Name="txtPassword" Height="48" Padding="10,0" VerticalContentAlignment="Center" Margin="0,0,0,20" BorderBrush="#616161" BorderThickness="1" Background="#3E3E3E" Foreground="White">
+                                <PasswordBox.Resources>
+                                    <Style TargetType="Border">
+                                        <Setter Property="CornerRadius" Value="8"/>
+                                    </Style>
+                                </PasswordBox.Resources>
+                            </PasswordBox>
 
+                            <Button x:Name="btnLogin" Content="Entrar" Height="48" Margin="0,10,0,10" FontSize="16" FontWeight="Bold" Foreground="White" Background="#007BFF" BorderThickness="0" Click="BtnLogin_Click">
+                                <Button.Resources>
+                                    <Style TargetType="Border">
+                                        <Setter Property="CornerRadius" Value="8"/>
+                                    </Style>
+                                </Button.Resources>
+                            </Button>
 
-                <!-- Botão de Login -->
-                <Button x:Name="btnLogin"
-                        Content="Entrar"
-                        Height="48"
-                        Margin="0,10,0,10"
-                        FontSize="16"
-                        FontWeight="Bold"
-                        Foreground="White"
-                        Background="#007BFF"
-                        BorderThickness="0"
-                        Click="BtnLogin_Click">
-                    <Button.Resources>
-                        <Style TargetType="Border">
-                            <Setter Property="CornerRadius" Value="5"/>
-                        </Style>
-                    </Button.Resources>
-                    <Button.Style>
-                        <Style TargetType="Button">
-                            <Setter Property="Cursor" Value="Hand"/>
-                            <Style.Triggers>
-                                <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter Property="Background" Value="#0056b3"/>
-                                </Trigger>
-                                <Trigger Property="IsEnabled" Value="False">
-                                    <Setter Property="Background" Value="#4A4A4A"/>
-                                    <Setter Property="Opacity" Value="0.7"/>
-                                </Trigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                </Button>
+                            <TextBlock x:Name="lblStatus" Text="" FontSize="14" Foreground="#FF6B6B" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
 
-                <!-- Mensagem de Status/Erro -->
-                <TextBlock x:Name="lblStatus"
-                           Text=""
-                           FontSize="14"
-                           Foreground="#FF6B6B"
-                           HorizontalAlignment="Center"
-                           TextAlignment="Center"
-                           Margin="0,10,0,0"
-                           TextWrapping="Wrap"/>
-            </StackPanel>
-        </Border>
-    </Grid>
+                    <!-- ATUALIZAÇÃO: Botão de fechar customizado -->
+                    <Button Content=" X " 
+                            Background="#C42B1C" 
+                            Foreground="White" 
+                            BorderThickness="0" 
+                            Click="BtnClose_Click" 
+                            Width="30" Height="30"
+                            Cursor="Hand"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Top">
+                        <Button.Resources>
+                            <Style TargetType="Border">
+                                <Setter Property="CornerRadius" Value="0,14,0,0"/>
+                            </Style>
+                        </Button.Resources>
+                    </Button>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
 </Window>

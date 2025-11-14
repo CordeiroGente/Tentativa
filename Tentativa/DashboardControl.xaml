@@ -1,0 +1,93 @@
+﻿<UserControl x:Class="Tentativa.DashboardControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:Tentativa"
+             mc:Ignorable="d" 
+             d:DesignHeight="600" d:DesignWidth="1000"
+             Background="#1E1E1E"
+             Loaded="UserControl_Loaded">
+
+    <!-- Estilos (copiados da MainWindow antiga) -->
+    <UserControl.Resources>
+        <Style TargetType="ListView">
+            <Setter Property="Background" Value="#2C2C2C"/>
+            <Setter Property="BorderBrush" Value="#3E3E3E"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="#E0E0E0"/>
+        </Style>
+        <Style TargetType="GridViewColumnHeader">
+            <Setter Property="Background" Value="#3E3E3E"/>
+            <Setter Property="Foreground" Value="#E0E0E0"/>
+            <Setter Property="Padding" Value="5,8"/>
+        </Style>
+        <Style TargetType="ListViewItem">
+            <Setter Property="Padding" Value="5"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#4A4A4A"/>
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#007BFF"/>
+                    <Setter Property="Foreground" Value="White"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <!-- Conteúdo do Dashboard (copiado da MainWindow antiga) -->
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <!-- Para o botão de novo chamado -->
+            <RowDefinition Height="Auto"/>
+            <!-- Para o título da lista -->
+            <RowDefinition Height="*"/>
+            <!-- Para a lista de chamados -->
+        </Grid.RowDefinitions>
+
+        <!-- Botão "Novo Chamado" -->
+        <Button x:Name="btnNovoChamado"
+                Grid.Row="0"
+                Content="Abrir Novo Chamado"
+                HorizontalAlignment="Right"
+                Background="#28A745"
+                Foreground="White"
+                FontWeight="Bold"
+                Padding="15,10"
+                BorderThickness="0"
+                Cursor="Hand"
+                Margin="0,0,0,20"
+                Click="BtnNovoChamado_Click">
+            <Button.Resources>
+                <Style TargetType="Border">
+                    <Setter Property="CornerRadius" Value="5"/>
+                </Style>
+            </Button.Resources>
+        </Button>
+
+        <TextBlock Grid.Row="1"
+                   Text="Meus Chamados"
+                   FontSize="18"
+                   FontWeight="Bold"
+                   Foreground="#E0E0E0"
+                   Margin="0,0,0,10"/>
+
+        <!-- Lista de Chamados -->
+        <ListView x:Name="lvChamados"
+                  Grid.Row="2"
+                  MouseDoubleClick="LvChamados_MouseDoubleClick">
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="ID" Width="50" DisplayMemberBinding="{Binding ChamadoId}"/>
+                    <GridViewColumn Header="Título" Width="300" DisplayMemberBinding="{Binding Titulo}"/>
+                    <GridViewColumn Header="Status" Width="120" DisplayMemberBinding="{Binding Status}"/>
+                    <GridViewColumn Header="Data de Abertura" Width="200" DisplayMemberBinding="{Binding DataAbertura, StringFormat='dd/MM/yyyy HH:mm'}"/>
+                    <GridViewColumn Header="Autor" Width="150" DisplayMemberBinding="{Binding AutorNome}"/>
+                </GridView>
+            </ListView.View>
+        </ListView>
+
+    </Grid>
+</UserControl>

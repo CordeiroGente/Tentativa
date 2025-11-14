@@ -19,6 +19,7 @@ namespace Tentativa
             lblStatus.Text = "Verificando... por favor, aguarde.";
             btnLogin.IsEnabled = false;
 
+            // Usamos .Trim() para remover espaços acidentais
             string username = txtUsername.Text.Trim();
             string password = txtPassword.Password.Trim();
 
@@ -35,35 +36,34 @@ namespace Tentativa
                 {
                     await conn.OpenAsync();
 
-                    // ***** ATUALIZAÇÃO AQUI *****
-                    // Agora pegamos também o UserId
+                    // Query do "Plano B": Compara senha em texto puro
+                    // E pega o UserId, Role e FullName
                     string query = "SELECT UserId, Role, FullName FROM Users WHERE Username = @Username AND Password = @Password";
 
                     using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
                         cmd.Parameters.AddWithValue("@Username", username);
-                        cmd.Parameters.AddWithValue("@Password", password);
+                        cmd.Parameters.AddWithValue("@Password", password); // Compara texto puro
 
                         using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
                         {
                             if (await reader.ReadAsync())
                             {
-                                // ***** ATUALIZAÇÃO AQUI *****
-                                // Lemos o UserId da primeira coluna (índice 0)
+                                // Login bem-sucedido!
                                 int userId = reader.GetInt32(0);
                                 string role = reader.GetString(1);
                                 string fullName = reader.GetString(2);
 
                                 lblStatus.Text = "Login bem-sucedido! Bem-vindo.";
 
-                                // ***** ATUALIZAÇÃO AQUI *****
                                 // Passamos os 3 argumentos para a MainWindow
                                 MainWindow mainWindow = new MainWindow(userId, fullName, role);
                                 mainWindow.Show();
-                                this.Close();
+                                this.Close(); // Fecha a tela de login
                             }
                             else
                             {
+                                // Login falhou
                                 lblStatus.Text = "Usuário ou senha inválidos.";
                                 MessageBox.Show("O usuário ou a senha informados estão incorretos.",
                                                 "Login Falhou",
@@ -88,6 +88,13 @@ namespace Tentativa
             {
                 btnLogin.IsEnabled = true;
             }
+        }
+
+        // --- ATUALIZAÇÃO: Adicionado método para o botão de fechar customizado ---
+        private void BtnClose_Click(object sender, RoutedEventArgs e)
+        {
+            // Fecha a aplicação inteira
+            Application.Current.Shutdown();
         }
     }
 }

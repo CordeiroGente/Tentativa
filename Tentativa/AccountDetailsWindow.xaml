@@ -1,0 +1,82 @@
+﻿<Window x:Class="Tentativa.AccountDetailsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Tentativa"
+        mc:Ignorable="d"
+        Title="Detalhes da Conta" 
+        Height="350" Width="450"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="#1E1E1E"
+        Foreground="#E0E0E0">
+    <Grid Margin="25">
+        <StackPanel>
+            <TextBlock Text="Minha Conta"
+                       FontSize="22"
+                       FontWeight="Bold"
+                       Foreground="#E0E0E0"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,0,20"/>
+
+            <!-- ID do Usuário -->
+            <TextBlock Text="ID do Usuário:"
+                       FontSize="14"
+                       Foreground="#AAAAAA"
+                       Margin="0,15,0,5"/>
+            <TextBlock x:Name="lblUserId"
+                       Text="Carregando..."
+                       FontSize="18"
+                       FontWeight="Bold"
+                       Foreground="White"
+                       Padding="10,5"
+                       Background="#3E3E3E"/>
+
+            <!-- Nome Completo -->
+            <TextBlock Text="Nome Completo:"
+                       FontSize="14"
+                       Foreground="#AAAAAA"
+                       Margin="0,15,0,5"/>
+            <TextBlock x:Name="lblFullName"
+                       Text="Carregando..."
+                       FontSize="18"
+                       FontWeight="Bold"
+                       Foreground="White"
+                       Padding="10,5"
+                       Background="#3E3E3E"/>
+
+            <!-- Função/Papel -->
+            <TextBlock Text="Função (Papel):"
+                       FontSize="14"
+                       Foreground="#AAAAAA"
+                       Margin="0,15,0,5"/>
+            <TextBlock x:Name="lblRole"
+                       Text="Carregando..."
+                       FontSize="18"
+                       FontWeight="Bold"
+                       Foreground="#007BFF"
+                       Padding="10,5"
+                       Background="#3E3E3E"/>
+
+            <!-- Botão Fechar -->
+            <Button x:Name="btnClose"
+                    Content="Fechar"
+                    Height="40"
+                    FontSize="16"
+                    Foreground="#E0E0E0"
+                    Background="#4A4A4A"
+                    BorderThickness="0"
+                    Margin="0,30,0,0"
+                    Cursor="Hand"
+                    Click="BtnClose_Click">
+                <Button.Resources>
+                    <Style TargetType="Border">
+                        <Setter Property="CornerRadius" Value="5"/>
+                    </Style>
+                </Button.Resources>
+            </Button>
+
+        </StackPanel>
+    </Grid>
+</Window>

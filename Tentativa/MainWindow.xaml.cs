@@ -1,16 +1,14 @@
 ﻿using System;
 using System.Windows;
-using Microsoft.Data.SqlClient;
-using System.Collections.ObjectModel;
 using System.Windows.Input;
+using System.Windows.Media; // Importar para usar Brushes
 
 namespace Tentativa
 {
+    // DEFINIÇÃO DA CLASSE CHAMADO
     public class Chamado
     {
         public int ChamadoId { get; set; }
-        // --- CORREÇÃO AQUI ---
-        // Inicializamos as strings para evitar o erro CS8618
         public string Titulo { get; set; } = string.Empty;
         public string Status { get; set; } = string.Empty;
         public DateTime DataAbertura { get; set; }
@@ -19,12 +17,18 @@ namespace Tentativa
 
     public partial class MainWindow : Window
     {
-        public ObservableCollection<Chamado> ChamadosList { get; set; }
-        private string connectionString = "Server=Serina;Database=DB_CHAMADOS;Trusted_Connection=True;TrustServerCertificate=True;";
+        public int currentUserId { get; private set; }
+        public string currentUserRole { get; private set; } = string.Empty;
+        public string currentUserFullName { get; private set; } = string.Empty;
 
-        private int currentUserId;
-        private string currentUserRole;
-        private string currentUserFullName;
+        // Corrigindo avisos de nulo (CS8600) inicializando com 'null!'
+        private DashboardControl dashboardPage = null!;
+        private UserManagementControl userManagementPage = null!;
+
+        // ATUALIZAÇÃO: Define as cores para os botões "camuflados"
+        private Brush activeBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#3E3E3E"));
+        private Brush inactiveBrush = Brushes.Transparent;
+
 
         public MainWindow(int userId, string userFullName, string userRole)
         {
@@ -35,87 +39,77 @@ namespace Tentativa
             this.currentUserRole = userRole;
 
             lblWelcome.Text = $"Bem-vindo, {userFullName}!";
+            lblUserRole.Text = userRole;
+            btnAccount.Content = userFullName;
 
-            if (userRole == "Admin")
+            dashboardPage = new DashboardControl(this);
+            userManagementPage = new UserManagementControl(this);
+
+            MainContentFrame.Content = dashboardPage;
+
+            // ATUALIZAÇÃO: Define o estado inicial dos botões
+            btnDashboard.Background = activeBrush;
+            btnManageUsers.Background = inactiveBrush;
+
+            if (userRole != "Admin")
             {
-                btnManageUsers.Visibility = Visibility.Visible;
+                btnManageUsers.Visibility = Visibility.Collapsed;
             }
-
-            ChamadosList = new ObservableCollection<Chamado>();
-            lvChamados.ItemsSource = ChamadosList;
-
-            LoadChamados();
         }
 
-        private async void LoadChamados()
+        private void BtnDashboard_Click(object sender, RoutedEventArgs e)
         {
-            ChamadosList.Clear();
-
-            try
-            {
-                using (SqlConnection conn = new SqlConnection(connectionString))
-                {
-                    await conn.OpenAsync();
-
-                    string query = @"
-                        SELECT 
-                            c.ChamadoId, c.Titulo, c.Status, c.DataAbertura, u.FullName AS AutorNome 
-                        FROM Chamados c
-                        JOIN Users u ON c.AutorId = u.UserId
-                        WHERE 
-                            c.AutorId = @CurrentUserId OR @CurrentUserRole = 'Admin' OR @CurrentUserRole = 'Tecnico'
-                        ORDER BY c.DataAbertura DESC";
-
-                    using (SqlCommand cmd = new SqlCommand(query, conn))
-                    {
-                        cmd.Parameters.AddWithValue("@CurrentUserId", currentUserId);
-                        cmd.Parameters.AddWithValue("@CurrentUserRole", currentUserRole);
-
-                        using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
-                        {
-                            while (await reader.ReadAsync())
-                            {
-                                ChamadosList.Add(new Chamado
-                                {
-                                    ChamadoId = reader.GetInt32(0),
-                                    Titulo = reader.GetString(1),
-                                    Status = reader.GetString(2),
-                                    DataAbertura = reader.GetDateTime(3),
-                                    AutorNome = reader.GetString(4)
-                                });
-                            }
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Erro ao carregar os chamados do banco de dados.\n" + ex.Message, "Erro");
-            }
+            MainContentFrame.Content = dashboardPage;
+            // ATUALIZAÇÃO: Lógica para "camuflar" botões
+            btnDashboard.Background = activeBrush;
+            btnManageUsers.Background = inactiveBrush;
         }
-
 
         private void BtnManageUsers_Click(object sender, RoutedEventArgs e)
         {
-            UserManagementWindow userManagementWindow = new UserManagementWindow();
-            userManagementWindow.ShowDialog();
+            MainContentFrame.Content = userManagementPage;
+            // ATUALIZAÇÃO: Lógica para "camuflar" botões
+            btnDashboard.Background = inactiveBrush;
+            btnManageUsers.Background = activeBrush;
         }
 
-        private void BtnNovoChamado_Click(object sender, RoutedEventArgs e)
+        private void BtnLogout_Click(object sender, RoutedEventArgs e)
         {
-            NewChamadoWindow newChamadoWindow = new NewChamadoWindow(currentUserId);
-            newChamadoWindow.ShowDialog();
-            LoadChamados();
+            LoginWindow login = new LoginWindow();
+            login.Show();
+            this.Close();
         }
 
-        private void LvChamados_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        private void BtnAccount_Click(object sender, RoutedEventArgs e)
         {
-            if (lvChamados.SelectedItem is Chamado selectedChamado)
-            {
-                ChamadoDetalhesWindow detalhesWindow = new ChamadoDetalhesWindow(selectedChamado.ChamadoId);
-                detalhesWindow.ShowDialog();
-                LoadChamados();
-            }
+            AccountDetailsWindow detailsWindow = new AccountDetailsWindow(
+                this.currentUserId,
+                this.currentUserFullName,
+                this.currentUserRole
+            );
+            detailsWindow.Owner = this;
+            detailsWindow.ShowDialog();
+        }
+
+        // --- Lógica da Barra de Título Customizada ---
+        private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            DragMove();
+        }
+        private void BtnMinimize_Click(object sender, RoutedEventArgs e)
+        {
+            WindowState = WindowState.Minimized;
+        }
+        private void BtnMaximize_Click(object sender, RoutedEventArgs e)
+        {
+            if (WindowState == WindowState.Maximized)
+                WindowState = WindowState.Normal;
+            else
+                WindowState = WindowState.Maximized;
+        }
+        private void BtnClose_Click(object sender, RoutedEventArgs e)
+        {
+            Application.Current.Shutdown();
         }
     }
 }

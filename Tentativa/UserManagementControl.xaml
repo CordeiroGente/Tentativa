@@ -1,0 +1,268 @@
+﻿<UserControl x:Class="Tentativa.UserManagementControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:Tentativa"
+             mc:Ignorable="d" 
+             d:DesignHeight="600" d:DesignWidth="1000"
+    
+         Background="#1E1E1E" Foreground="#E0E0E0"
+             Loaded="UserControl_Loaded">
+
+    <UserControl.Resources>
+        <Style x:Key="LinkButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#00A1FF"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="TextBlock.TextDecorations" Value="Underline"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <TextBlock Text="{TemplateBinding Content}"
+                                   TextDecorations="{TemplateBinding TextBlock.TextDecorations}"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="#6EBFFF"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+
+    <Grid Margin="20">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="400"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Background="#2C2C2C" CornerRadius="15" Margin="0,0,20,0">
+            <ListView x:Name="lvUsers" 
+                      Background="Transparent"
+                      BorderThickness="0"
+        
+              Foreground="#E0E0E0"
+                      Margin="5">
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem">
+                        <Setter Property="Foreground" Value="#E0E0E0"/>
+
+                        <Setter Property="BorderBrush" Value="#4A4A4A"/>
+                        <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                        <Setter Property="Margin" Value="0"/>
+
+                        <Setter Property="Padding" Value="10,15"/>
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#3E3E3E"/>
+
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </ListView.ItemContainerStyle>
+
+                <ListView.View>
+
+                    <GridView>
+                        <GridView.ColumnHeaderContainerStyle>
+                            <Style TargetType="{x:Type GridViewColumnHeader}">
+
+                                <Setter Property="Background" Value="Transparent"/>
+                                <Setter Property="Foreground" Value="#AAAAAA"/>
+                                <Setter Property="BorderThickness" Value="0"/>
+
+                                <Setter Property="FontSize" Value="14"/>
+                            </Style>
+                        </GridView.ColumnHeaderContainerStyle>
+
+                        <GridViewColumn Header="ID" DisplayMemberBinding="{Binding UserId}" Width="50"/>
+
+                        <GridViewColumn Header="Nome Completo" DisplayMemberBinding="{Binding FullName}" Width="200"/>
+                        <GridViewColumn Header="Usuário (Login)" DisplayMemberBinding="{Binding Username}" Width="160"/>
+                        <GridViewColumn Header="Papel" DisplayMemberBinding="{Binding Role}" Width="120"/>
+
+                        <GridViewColumn Header="Ações" Width="150">
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button x:Name="btnEdit" 
+                                                Content="Editar" 
+                                                Style="{StaticResource LinkButton}"
+                                                Margin="0,0,15,0"
+                                                Click="BtnEdit_Click"/>
+                                        <Button x:Name="btnDelete" 
+                                                Content="Excluir"
+                                                Style="{StaticResource LinkButton}"
+                                                Foreground="#FF6B6B"
+                                                Click="BtnDelete_Click"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                    </GridView>
+
+                </ListView.View>
+            </ListView>
+        </Border>
+
+        <Border Grid.Column="1" Background="#2C2C2C" CornerRadius="15" Padding="25">
+            <StackPanel>
+
+                <TextBlock Text="Gerenciar Usuário"
+                           FontSize="22"
+                           FontWeight="Bold"
+                           Foreground="#E0E0E0"
+            
+               HorizontalAlignment="Left"
+                           Margin="0,0,0,20"/>
+
+                <TextBlock Text="Nome Completo:"
+                     
+      FontSize="14"
+                           Foreground="#AAAAAA"
+                           Margin="0,15,0,5"/>
+                <TextBox x:Name="txtFullName"
+                       
+  Height="40"
+                         Padding="10,5"
+                         FontSize="14"
+                         BorderThickness="0"
+                       
+  Background="#3E3E3E"
+                         Foreground="White">
+                    <TextBox.Resources>
+                        <Style TargetType="Border">
+
+                            <Setter Property="CornerRadius" Value="8"/>
+                        </Style>
+                    </TextBox.Resources>
+                </TextBox>
+
+                <TextBlock 
+Text="Nome de Usuário (para login):"
+                           FontSize="14"
+                           Foreground="#AAAAAA"
+                           Margin="0,15,0,5"/>
+
+                <TextBox x:Name="txtUsername"
+                         Height="40"
+                         Padding="10,5"
+                         FontSize="14"
+                       
+  BorderThickness="0"
+                         Background="#3E3E3E"
+                         Foreground="White">
+                    <TextBox.Resources>
+                        <Style TargetType="Border">
+
+                            <Setter Property="CornerRadius" Value="8"/>
+                        </Style>
+                    </TextBox.Resources>
+                </TextBox>
+
+
+                <TextBlock Text="Senha:"
+                           FontSize="14"
+                           Foreground="#AAAAAA"
+                        
+   Margin="0,15,0,5"/>
+                <TextBox x:Name="txtPassword" 
+                         Height="40"
+                         Padding="10,5"
+      
+                   FontSize="14"
+                         BorderThickness="0"
+                         Background="#3E3E3E"
+                         Foreground="White">
+
+                    <TextBox.Resources>
+                        <Style TargetType="Border">
+                            <Setter Property="CornerRadius" Value="8"/>
+                        </Style>
+
+                    </TextBox.Resources>
+                </TextBox>
+
+                <TextBlock Text="Papel (Permissão):"
+                           FontSize="14"
+       
+                    Foreground="#AAAAAA"
+                           Margin="0,15,0,5"/>
+                <ComboBox x:Name="cmbRole"
+                          Height="40"
+          
+                Padding="10,5"
+                          FontSize="14"
+                          BorderThickness="0"
+                          Background="#3E3E3E"
+      
+                    Foreground="White">
+                    <ComboBox.Resources>
+                        <Style TargetType="ComboBoxItem">
+                            <Setter Property="Background" Value="#3E3E3E"/>
+
+                            <Setter Property="Foreground" Value="White"/>
+                        </Style>
+                    </ComboBox.Resources>
+                    <ComboBoxItem Content="Usuario"/>
+
+                    <ComboBoxItem Content="Tecnico"/>
+                    <ComboBoxItem Content="Admin"/>
+                </ComboBox>
+
+                <Grid Margin="0,30,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Button x:Name="btnRegister"
+                            Grid.Column="0"
+                 
+           Content="Cadastrar Usuário"
+                            Height="45"
+                            FontSize="16"
+                            FontWeight="Bold"
+                    
+        Foreground="White"
+                            Background="#007BFF"
+                            BorderThickness="0"
+                        
+    Cursor="Hand"
+                            Click="BtnRegister_Click">
+                        <Button.Resources>
+                            <Style TargetType="Border">
+                                <Setter Property="CornerRadius" Value="8"/>
+
+                            </Style>
+                        </Button.Resources>
+                    </Button>
+
+                    <Button x:Name="btnClearForm"
+                            Grid.Column="1"
+                            Content="Limpar"
+                            Height="45"
+                            Width="100"
+                            FontSize="16"
+                            Foreground="#E0E0E0"
+                            Background="#4A4A4A"
+                            BorderThickness="0"
+                            Margin="10,0,0,0"
+                            Cursor="Hand"
+                            Click="BtnClearForm_Click">
+                        <Button.Resources>
+                            <Style TargetType="Border">
+                                <Setter Property="CornerRadius" Value="8"/>
+                            </Style>
+                        </Button.Resources>
+                    </Button>
+
+                </Grid>
+
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

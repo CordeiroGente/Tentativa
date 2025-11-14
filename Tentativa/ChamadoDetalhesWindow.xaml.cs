@@ -7,9 +7,11 @@ using System.Text;
 using System.Text.Json;
 using System.Collections.ObjectModel;
 using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace Tentativa
 {
+    // DEFINIÇÃO DA CLASSE TECNICO (dentro do namespace)
     public class Tecnico
     {
         public int UserId { get; set; }
@@ -22,19 +24,30 @@ namespace Tentativa
         private int chamadoId;
         private string descricaoProblema = string.Empty;
 
+        // NOVO: Armazena a permissão do usuário logado
+        private string currentUserRole = string.Empty;
+
         private static readonly HttpClient httpClient = new HttpClient();
         public ObservableCollection<Tecnico> TecnicosList { get; set; }
 
-        public ChamadoDetalhesWindow(int chamadoId)
+        // ATUALIZAÇÃO: O construtor agora aceita o userRole
+        public ChamadoDetalhesWindow(int chamadoId, string userRole)
         {
             InitializeComponent();
             this.chamadoId = chamadoId;
+            this.currentUserRole = userRole; // Salva a permissão
             TecnicosList = new ObservableCollection<Tecnico>();
             cmbTecnicos.ItemsSource = TecnicosList;
         }
 
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
+            // NOVO: Verifica a permissão e exibe o botão de exclusão
+            if (this.currentUserRole == "Admin")
+            {
+                btnDeleteChamado.Visibility = Visibility.Visible;
+            }
+
             await LoadChamadoDetails();
             await LoadTecnicos();
         }
@@ -68,8 +81,23 @@ namespace Tentativa
 
                                 this.descricaoProblema = reader["Descricao"]?.ToString() ?? string.Empty;
 
-                                cmbStatus.Text = reader["Status"]?.ToString() ?? "Aberto";
+                                // Seleciona o item correto no ComboBox de Status
+                                foreach (ComboBoxItem item in cmbStatus.Items)
+                                {
+                                    if (item.Content.ToString() == (reader["Status"]?.ToString() ?? "Aberto"))
+                                    {
+                                        cmbStatus.SelectedItem = item;
+                                        break;
+                                    }
+                                }
 
+                                // Espera o LoadTecnicos() terminar antes de tentar selecionar um
+                                if (TecnicosList.Count == 0)
+                                {
+                                    await LoadTecnicos(); // Garante que a lista de técnicos esteja carregada
+                                }
+
+                                // Seleciona o técnico correto
                                 if (reader["TecnicoId"] != DBNull.Value)
                                 {
                                     cmbTecnicos.SelectedValue = (int)reader["TecnicoId"];
@@ -87,6 +115,9 @@ namespace Tentativa
 
         private async Task LoadTecnicos()
         {
+            // Verifica se a lista já foi carregada
+            if (TecnicosList.Count > 0) return;
+
             TecnicosList.Clear();
             try
             {
@@ -122,7 +153,8 @@ namespace Tentativa
             try
             {
                 string novoStatus = (cmbStatus.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? cmbStatus.Text;
-                int? tecnicoId = (int?)cmbTecnicos.SelectedValue;
+
+                object? tecnicoId = cmbTecnicos.SelectedValue;
 
                 using (SqlConnection conn = new SqlConnection(connectionString))
                 {
@@ -133,7 +165,7 @@ namespace Tentativa
                     using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
                         cmd.Parameters.AddWithValue("@Status", novoStatus);
-                        cmd.Parameters.AddWithValue("@TecnicoId", (object)tecnicoId ?? DBNull.Value);
+                        cmd.Parameters.AddWithValue("@TecnicoId", tecnicoId ?? DBNull.Value);
                         cmd.Parameters.AddWithValue("@ChamadoId", this.chamadoId);
 
                         await cmd.ExecuteNonQueryAsync();
@@ -149,11 +181,74 @@ namespace Tentativa
             }
         }
 
+        // NOVO: Lógica para excluir o chamado
+        private async void BtnDeleteChamado_Click(object sender, RoutedEventArgs e)
+        {
+            // 1. Confirmação
+            MessageBoxResult result = MessageBox.Show(
+                $"Tem certeza que deseja excluir permanentemente o chamado ID {this.chamadoId}?\n\nEsta ação não pode ser desfeita.",
+                "Confirmar Exclusão",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+
+            if (result == MessageBoxResult.No)
+            {
+                return; // Usuário cancelou
+            }
+
+            // 2. Tentar excluir do banco
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    await conn.OpenAsync();
+
+                    // (Opcional, mas recomendado) Excluir primeiro de tabelas filhas se houver
+                    // Ex: "DELETE FROM RespostasChamados WHERE ChamadoId = @ChamadoId"
+
+                    // Excluir da tabela principal
+                    string query = "DELETE FROM Chamados WHERE ChamadoId = @ChamadoId";
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@ChamadoId", this.chamadoId);
+                        int rowsAffected = await cmd.ExecuteNonQueryAsync();
+
+                        if (rowsAffected > 0)
+                        {
+                            MessageBox.Show("Chamado excluído com sucesso!", "Sucesso", MessageBoxButton.OK, MessageBoxImage.Information);
+                            this.Close();
+                        }
+                        else
+                        {
+                            MessageBox.Show("Nenhum chamado foi encontrado com este ID.", "Erro", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        }
+                    }
+                }
+            }
+            catch (SqlException ex)
+            {
+                // Erro comum: Conflito de Chave Estrangeira (se houver tabelas filhas)
+                if (ex.Number == 547)
+                {
+                    MessageBox.Show("Erro: Este chamado não pode ser excluído pois possui registros associados (como respostas ou logs).", "Erro de Integridade", MessageBoxButton.OK, MessageBoxImage.Stop);
+                }
+                else
+                {
+                    MessageBox.Show("Erro de banco de dados ao excluir o chamado: " + ex.Message, "Erro SQL");
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Erro ao excluir o chamado: " + ex.Message, "Erro");
+            }
+        }
+
+
         private async void BtnPerguntarIA_Click(object sender, RoutedEventArgs e)
         {
-            lblIAStatus.Text = "Pensando... A IA está analisando o problema...";
+            lblAiStatus.Text = "Pensando... A IA está analisando o problema...";
             txtSugestaoIA.Text = "";
-            btnPerguntarIA.IsEnabled = false;
+            btnSugerirSolucao.IsEnabled = false;
 
             string prompt = $"Sou um técnico de suporte de TI. Um usuário relatou o seguinte problema: \"{this.descricaoProblema}\". Forneça uma solução técnica passo-a-passo para este problema. Se for um problema simples, apenas informe a solução.";
 
@@ -163,9 +258,9 @@ namespace Tentativa
 
                 if (apiKey == "COLE_SUA_API_KEY_AQUI")
                 {
-                    MessageBox.Show("Erro: A Chave de API (API Key) não foi definida.\n\nPor favor, gere uma chave no Google AI Studio e cole no arquivo 'ChamadoDetalhesWindow.xaml.cs', na linha 209.", "Erro de Configuração", MessageBoxButton.OK, MessageBoxImage.Stop);
-                    lblIAStatus.Text = "Erro: API Key não configurada.";
-                    btnPerguntarIA.IsEnabled = true;
+                    MessageBox.Show("Erro: A Chave de API (API Key) não foi definida.\n\nPor favor, gere uma chave no Google AI Studio e cole no arquivo 'ChamadoDetalhesWindow.xaml.cs'.", "Erro de Configuração", MessageBoxButton.OK, MessageBoxImage.Stop);
+                    lblAiStatus.Text = "Erro: API Key não configurada.";
+                    btnSugerirSolucao.IsEnabled = true;
                     return;
                 }
 
@@ -188,8 +283,6 @@ namespace Tentativa
                 {
                     string jsonResponse = await response.Content.ReadAsStringAsync();
 
-                    // --- CÓDIGO CORRIGIDO AQUI ---
-                    // Esta é a lógica correta para ler a resposta da IA
                     using (JsonDocument doc = JsonDocument.Parse(jsonResponse))
                     {
                         string? iaText = doc.RootElement
@@ -199,27 +292,36 @@ namespace Tentativa
                             .GetProperty("text")
                             .GetString();
 
-                        lblIAStatus.Text = "Sugestão da IA (gerada com sucesso):";
+                        lblAiStatus.Text = "Sugestão da IA (gerada com sucesso):";
                         txtSugestaoIA.Text = iaText ?? "A IA não retornou um texto.";
                     }
-                    // --- FIM DA CORREÇÃO ---
                 }
                 else
                 {
                     string error = await response.Content.ReadAsStringAsync();
-                    lblIAStatus.Text = "A IA não conseguiu responder.";
+                    lblAiStatus.Text = "A IA não conseguiu responder.";
                     txtSugestaoIA.Text = $"Erro da API: {response.StatusCode}\n{error}";
                 }
             }
             catch (Exception ex)
             {
-                lblIAStatus.Text = "Erro de conexão com a IA.";
+                lblAiStatus.Text = "Erro de conexão com a IA.";
                 txtSugestaoIA.Text = "Erro ao tentar chamar a API do Gemini.\n" + ex.Message;
             }
             finally
             {
-                btnPerguntarIA.IsEnabled = true;
+                btnSugerirSolucao.IsEnabled = true;
             }
+        }
+
+        private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            DragMove();
+        }
+
+        private void BtnClose_Click(object sender, RoutedEventArgs e)
+        {
+            this.Close();
         }
     }
 }
